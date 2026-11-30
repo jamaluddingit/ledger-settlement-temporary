@@ -1,0 +1,35 @@
+{
+  "framework": "vite",
+  "buildCommand": "vite build",
+  "installCommand": "npm install",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "archive_config.json",
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/agent/collect-official?action=cron&sourceGroup=bangladesh_bank&sourceKey=bangladesh_bank&languageMode=all&maxItems=25&collectionMode=cron_d1",
+      "schedule": "5 0 * * *"
+    }
+  ],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/seo?type=sitemap" },
+    { "source": "/ads.txt", "destination": "/api/seo?type=ads-txt" },
+    {
+      "source": "/circular/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Facebot|Twitterbot|WhatsApp|LinkedInBot|TelegramBot|Mediapartners-Google|AdsBot-Google).*"
+        }
+      ],
+      "destination": "/api/seo?type=circular&id=:id"
+    },
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
